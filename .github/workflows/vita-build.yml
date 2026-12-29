@@ -1,0 +1,25 @@
+name: Vita Build
+on:
+  push:
+    branches: [vita]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: vitasdk/vitasdk:latest
+    steps:
+      - name: Dependencias
+        run: apt-get update && apt-get install -y git cmake make
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Compilar
+        run: |
+          cmake -S vita -B build-vita
+          cmake --build build-vita -j2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pes13-probe
+          path: build-vita/*.vpk
+          if-no-files-found: error
